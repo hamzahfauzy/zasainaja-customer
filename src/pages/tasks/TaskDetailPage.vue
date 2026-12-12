@@ -13,11 +13,20 @@ const route = useRoute(),
   router = useRouter(),
   task = ref(null);
 onMounted(async () => {
-  try {
+  load()
+});
+async function load(){
+    try {
     const response = unwrap(await api.task(route.params.id));
     task.value = response.task
   } catch {}
-});
+}
+async function confirmTask(task){
+    try {
+        await api.confirmationTask(task.id)
+        load()
+    } catch {}
+}
 const status = {
   PENDING_CUSTOMER: "Menunggu konfirmasi",
   ACCEPTED: "Disetujui",
@@ -62,7 +71,7 @@ const status = {
     </button>
     <div v-if="task.status == 'PENDING_CUSTOMER'">
         <button
-        @click="router.push(`/tasks/${task.id}/confirmation`)"
+        @click="confirmTask(task)"
         class="btn-primary w-full"
       >
         <CheckCircle2 :size="16" /> Konfirmasi</button
