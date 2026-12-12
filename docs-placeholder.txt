@@ -1,0 +1,1 @@
+Placeholder: kontrak API dan integrasi backend didokumentasikan pada README.md.
