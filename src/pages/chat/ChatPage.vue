@@ -13,7 +13,7 @@
                 <div class="text-[10px] text-accent-600">Mitra ZasainAja</div>
             </div>
         </header>
-        <div class="flex-1 space-y-3 overflow-y-auto p-4 pt-20">
+        <div class="flex-1 space-y-3 overflow-y-auto p-4 pt-20 mb-20">
             <div v-for="m in messages" :key="m.id" class="flex"
                 :class="m.sender === 'customer' ? 'justify-end' : 'justify-start'">
                 <div class="max-w-[82%] rounded-2xl px-3.5 py-2.5 text-sm shadow-sm"
