@@ -404,6 +404,7 @@ export const api = {
   reviews: () => req("GET", "/reviews"),
   profile: () => req("GET", "/customer/profile"),
   updateProfile: (d) => req("PUT", "/customer/profile", d),
+  createConversation: (d) => req("POST", "/conversations", d),
 };
 export const unwrap = (r) => r?.data ?? r;
 export function errorMessage(e) {
