@@ -35,7 +35,7 @@ const {
     // Gunakan cursor global hasil sinkronisasi pesan awal
     after: 0,
 
-    onMessage(message) {
+    async onMessage(message) {
         // Hanya tampilkan pesan untuk percakapan aktif
         if (
             Number(message.conversation_id) !==
@@ -52,7 +52,16 @@ const {
         if (exists) return;
 
         messages.value.push(message);
-        list.value.scrollTop = list.value.scrollHeight;
+
+        await nextTick();
+
+        // Scroll ke bawah
+        if (list.value) {
+            list.value.scrollTo({
+                top: list.value.scrollHeight,
+                behavior: "smooth"
+            });
+        }
     },
 
     onEvent(event) {
