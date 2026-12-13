@@ -402,6 +402,7 @@ export const api = {
   confirmTask: (id, d) => req("POST", `/tasks/${id}/complete`, d),
   cancelTask: (id, d) => req("POST", `/tasks/${id}/cancel`, d),
   reviews: () => req("GET", "/reviews"),
+  notifications: () => req("GET", "/notifications"),
   profile: () => req("GET", "/customer/profile"),
   updateProfile: (d) => req("PUT", "/customer/profile", d),
   createConversation: (d) => req("POST", "/conversations", d),

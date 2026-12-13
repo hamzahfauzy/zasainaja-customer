@@ -14,6 +14,7 @@ import ConfirmTaskPage from "../pages/tasks/ConfirmTaskPage.vue";
 import CancelTaskPage from "../pages/tasks/CancelTaskPage.vue";
 import ProfilePage from "../pages/profile/ProfilePage.vue";
 import ReviewsPage from "../pages/ReviewsPage.vue";
+import NotificationsPage from "../pages/notifications/NotificationsPage.vue";
 const routes = [
   { path: "/login", component: LoginPage, meta: { guest: true } },
   { path: "/register", component: RegisterPage, meta: { guest: true } },
@@ -32,6 +33,11 @@ const routes = [
       { path: "tasks/:id/cancel", component: CancelTaskPage },
       { path: "profile", component: ProfilePage },
       { path: "reviews", component: ReviewsPage },
+      {
+        path: "notifications",
+        component: NotificationsPage,
+        meta: { title: "Notifikasi" },
+      },
     ],
   },
   { path: "/chats/:id", component: ChatPage },
