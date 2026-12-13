@@ -2,15 +2,15 @@
 import { ref, onMounted, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router'; import { api, unwrap } from '../../services/api';
 import { Star, MapPin, ChevronRight, ShieldCheck } from 'lucide-vue-next';
+import { getLocation } from '../../composable/useGeoLocation.js';
 const route = useRoute(), router = useRouter(), items = ref([]), loading = ref(true), category = ref(''), currentLocation = ref(null), dashboardData = ref({ employee: { placement: { lat: 0, lng: 0, radius: 0 } } });
 async function load() {
     loading.value = true;
     try {
-        items.value = unwrap(await api.partners(route.params.serviceId));
-        category.value = items.value[0]?.service_name || 'Mitra jasa'
 
-        getLocation().then(location => {
-            console.log('Current location:', location);
+        await getLocation().then(async coords => {
+            items.value = unwrap(await api.partners(route.params.serviceId, coords.latitude, coords.longitude));
+            category.value = items.value[0]?.service_name || 'Mitra jasa'
         }).catch(err => {
             console.error(err.message)
         })
@@ -22,45 +22,6 @@ async function load() {
 onMounted(load);
 watch(() => route.params.serviceId, load)
 
-function getLocation() {
-    return new Promise((resolve, reject) => {
-        if (!navigator.geolocation) {
-            reject(new Error('Browser tidak mendukung akses lokasi.'))
-            return
-        }
-
-        navigator.geolocation.getCurrentPosition(
-            position => {
-                const { latitude, longitude, accuracy } = position.coords
-
-                currentLocation.value = {
-                    latitude,
-                    longitude
-                }
-
-                resolve(currentLocation.value)
-            },
-            error => {
-                let message = 'Gagal mendapatkan lokasi Anda.'
-
-                if (error.code === 1) {
-                    message = 'Izin lokasi ditolak. Aktifkan izin lokasi untuk melanjutkan absensi.'
-                } else if (error.code === 2) {
-                    message = 'Lokasi tidak tersedia. Periksa GPS atau koneksi perangkat Anda.'
-                } else if (error.code === 3) {
-                    message = 'Pengambilan lokasi melewati batas waktu. Silakan coba lagi.'
-                }
-
-                reject(new Error(message))
-            },
-            {
-                enableHighAccuracy: true,
-                timeout: 15000,
-                maximumAge: 0
-            }
-        )
-    })
-}
 
 </script>
 <template>
@@ -72,8 +33,7 @@ function getLocation() {
         </div>
         <div v-if="loading" class="empty-state">Memuat daftar mitra...</div>
         <div v-else-if="!items.length" class="empty-state">Belum ada mitra untuk kategori ini.</div>
-        <div v-else class="space-y-3"><button v-for="p in items" :key="p.id"
-                @click="router.push({ path: `/partners/${p.id}/portfolios`, query: { service_id: route.params.serviceId } })"
+        <div v-else class="space-y-3"><button v-for="p in items" :key="p.id" @click="router.push({ path: `/partners/${p.id}/portfolios`, query: { service_id: route.params.serviceId } })"
                 class="card flex w-full gap-3 p-3 text-left">
                 <div
                     class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-brand-100 to-accent-50 text-lg font-extrabold text-brand-800">

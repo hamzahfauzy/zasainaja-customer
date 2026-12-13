@@ -3,6 +3,7 @@ import { ref, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { api, unwrap } from "../../services/api";
 import { MessageCircle, Star, MapPin, ShieldCheck } from "lucide-vue-next";
+import { getLocation } from "../../composable/useGeoLocation.js";
 const route = useRoute(),
   router = useRouter(),
   items = ref([]),
@@ -10,14 +11,16 @@ const route = useRoute(),
   service = ref(null);
 onMounted(async () => {
   try {
-    const id = route.params.partnerId;
-    const [ps, port] = await Promise.all([
-      api.partners(route.query.service_id),
-      api.portfolios(id, route.query.service_id),
-    ]);
-    partner.value = unwrap(ps).find((x) => x.id == id);
-    items.value = port.data.items;
-    service.value = port.data.partner.service;
+    await getLocation().then(async coords => {
+      const id = route.params.partnerId;
+      const port = await  api.portfolios(id, route.query.service_id, coords.latitude, coords.longitude);
+      partner.value = port.data.partner;
+      items.value = port.data.items;
+      service.value = port.data.partner.service;
+    }).catch(err => {
+      console.error(err.message)
+    })
+    
   } catch { }
 });
 

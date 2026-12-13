@@ -391,9 +391,8 @@ export const api = {
   me: () => req("GET", "/me"),
   categories: () => req("GET", "/categories"),
   dashboard: () => req("GET", "/customer/dashboard"),
-  partners: (id) => req("GET", `/partners?service_id=${id}`),
-  portfolios: (id, sid) =>
-    req("GET", `/partners/${id}/portfolios?service_id=${sid}`),
+  partners: (id, lat=0, lng=0) => req("GET", `/partners?service_id=${id}&lat=${lat}&lng=${lng}`),
+  portfolios: (id, sid, lat=0, lng=0) => req("GET", `/partners/${id}/portfolios?service_id=${sid}&lat=${lat}&lng=${lng}`),
   conversations: () => req("GET", "/conversations"),
   conversation: (id) => req("GET", `/conversations/${id}`),
   sendMessage: (id, d) => req("POST", `/conversations/${id}`, d),
