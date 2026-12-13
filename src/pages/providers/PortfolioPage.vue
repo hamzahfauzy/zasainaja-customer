@@ -6,9 +6,10 @@ import { MessageCircle, Star, MapPin, ShieldCheck } from "lucide-vue-next";
 import { getLocation } from "../../composable/useGeoLocation.js";
 const route = useRoute(),
   router = useRouter(),
+  loading = ref(true),
   items = ref([]),
-  partner = ref(null),
-  service = ref(null);
+  partner = ref({}),
+  service = ref({});
 onMounted(async () => {
   try {
     await getLocation().then(async coords => {
@@ -22,6 +23,7 @@ onMounted(async () => {
     })
     
   } catch { }
+  finally { loading.value = false }
 });
 
 const handleMitraClick = async () => {
@@ -46,24 +48,24 @@ const handleMitraClick = async () => {
 </script>
 <template>
   <div>
-    <div v-if="partner" class="card mb-4 p-4">
+    <div class="card mb-4 p-4">
       <div class="flex items-center gap-3">
         <div class="grid h-14 w-14 place-items-center rounded-2xl bg-brand-100 text-lg font-extrabold text-brand-800">
-          {{ partner.avatar }}
+          {{ partner.avatar ?? 'ZA' }}
         </div>
         <div class="min-w-0 flex-1">
           <div class="flex items-center gap-1">
-            <h1 class="font-extrabold">{{ partner.name }}</h1>
+            <h1 class="font-extrabold">{{ partner.name ?? 'Memuat...' }}</h1>
             <ShieldCheck v-if="partner.verified" :size="15" class="text-brand-600" />
           </div>
-          <p class="text-xs text-slate-500">{{ partner.service_name }}</p>
+          <p class="text-xs text-slate-500">{{ partner.service_name ?? 'Memuat...' }}</p>
           <div class="mt-1 flex items-center gap-2 text-[11px] text-slate-500">
             <span class="flex items-center gap-1 text-amber-600">
-              <Star :size="12" fill="currentColor" /> {{ partner.rating }} ({{
-                partner.reviews
+              <Star :size="12" fill="currentColor" /> {{ partner.rating ?? 0}} ({{
+                partner.reviews ?? 0
               }})
             </span><span class="flex items-center gap-1">
-              <MapPin :size="12" /> {{ partner.distance }} km
+              <MapPin :size="12" /> {{ partner.distance ?? 0}} km
             </span>
           </div>
         </div>
@@ -94,7 +96,12 @@ const handleMitraClick = async () => {
       </div>
     </div>
     <div v-else class="empty-state">
-      Belum ada portofolio untuk layanan ini.
+      <span v-if="loading">
+        Sedang memuat...
+      </span>
+      <span v-else>
+        Belum ada portofolio untuk layanan ini.
+      </span>
     </div>
   </div>
 </template>
