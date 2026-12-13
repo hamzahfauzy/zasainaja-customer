@@ -117,13 +117,10 @@ async function send() {
       payload.append("message", message.value);
       payload.append("image", image.value);
     } else payload = { message: message.value };
-    const lastResponse = unwrap(await api.sendMessage(route.params.id, payload));
-    latestMessageId.value = lastResponse.id
-    lastEventId.value = latestMessageId.value;
+    await api.sendMessage(route.params.id, payload);
     message.value = "";
     image.value = null;
     imageName.value = "";
-    await load();
     await nextTick();
   } catch (e) {
     error.value = errorMessage(e);
