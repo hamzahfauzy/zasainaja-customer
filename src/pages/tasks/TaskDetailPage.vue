@@ -29,6 +29,21 @@ async function confirmTask(task) {
   confirmModal.value = true;
 }
 
+const handleChatClick = async () => {
+  try {
+    const conversations = await api.conversations();
+    const isFound = conversations.data.find((x) => x.partner_id == task.value.partner_id);
+
+    if (isFound) {
+      router.push({ path: "/chats/" + isFound.id });
+    } else {
+      router.push({ path: "/chats" });
+    }
+  } catch {
+    console.error("Failed to create conversation");
+  }
+};
+
 async function acceptConfirmModal() {
   confirmModal.value = false;
   try {
@@ -71,7 +86,7 @@ const status = {
         </div>
       </div>
     </div>
-    <button @click="router.push('/chats')" class="btn-secondary mt-3 mb-2 w-full">
+    <button @click="handleChatClick" class="btn-secondary mt-3 mb-2 w-full">
       <MessageCircle :size="16" /> Chat Mitra
     </button>
     <div v-if="task.status == 'PENDING_CUSTOMER'">
