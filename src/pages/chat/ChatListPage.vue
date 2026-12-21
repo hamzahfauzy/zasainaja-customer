@@ -4,7 +4,7 @@ import { ref, onMounted } from 'vue'; import { useRouter } from 'vue-router'; im
 const lastMessage = (c) => {
     try {
         const message = JSON.parse(c.last_message)
-        return message.message_type === 'TASK' ? "[Pekerjaan] " + message.title : message.text
+        return c.last_message_type === 'TASK' ? "[Pekerjaan] " + message.title : message.text
     } catch {
         return ''
     }

@@ -387,6 +387,7 @@ async function req(method, url, data) {
 export const api = {
   register: (d) => req("POST", "/register", d),
   login: (d) => req("POST", "/login", d),
+  updateFcmToken: (d) => req("POST", "/register-fcm-token", d),
   logout: () => req("POST", "/logout"),
   me: () => req("GET", "/me"),
   categories: () => req("GET", "/categories"),
