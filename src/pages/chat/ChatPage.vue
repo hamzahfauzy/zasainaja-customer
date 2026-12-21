@@ -78,7 +78,7 @@ async function load() {
     messages.value = r.messages.map(m => ({ ...m, message: JSON.parse(m.message) })) || [];
     if (messages.value) {
       // Setelah API selesai memuat pesan awal
-      latestMessageId.value = messages.value.at(-1).id
+      latestMessageId.value = messages.value.length ? messages.value.at(-1).id : 0
       lastEventId.value = latestMessageId.value;
     }
     await nextTick();
