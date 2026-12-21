@@ -16,65 +16,67 @@ const route = useRoute(),
   imageName = ref(""),
   error = ref(""),
   sending = ref(false);
-  // Setelah API selesai memuat pesan awal
+// Setelah API selesai memuat pesan awal
 const latestMessageId = ref(0)
-  const sseUrl = import.meta.env.VITE_SSE_URL
+const sseUrl = import.meta.env.VITE_SSE_URL
+const money = v => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(v || 0)
 const {
-    connected,
-    connecting,
-    lastEventId,
-    err,
-    start,
-    stop,
+  connected,
+  connecting,
+  lastEventId,
+  err,
+  start,
+  stop,
 } = useConversationSse({
-    url: sseUrl,
+  url: sseUrl,
 
-    // Sesuaikan dengan tempat penyimpanan token aplikasimu
-    getToken: () => auth.state.token,
+  // Sesuaikan dengan tempat penyimpanan token aplikasimu
+  getToken: () => auth.state.token,
 
-    // Gunakan cursor global hasil sinkronisasi pesan awal
-    after: 0,
+  // Gunakan cursor global hasil sinkronisasi pesan awal
+  after: 0,
 
-    async onMessage(message) {
-        // Hanya tampilkan pesan untuk percakapan aktif
-        if (
-            Number(message.conversation_id) !==
-            Number(route.params.id)
-        ) {
-            return;
-        }
+  async onMessage(message) {
+    // Hanya tampilkan pesan untuk percakapan aktif
+    if (
+      Number(message.conversation_id) !==
+      Number(route.params.id)
+    ) {
+      return;
+    }
 
-        // Hindari pesan duplikat
-        const exists = messages.value.some(
-            item => Number(item.id) === Number(message.id)
-        );
+    // Hindari pesan duplikat
+    const exists = messages.value.some(
+      item => Number(item.id) === Number(message.id)
+    );
 
-        if (exists) return;
+    if (exists) return;
 
-        messages.value.push(message);
+    message.message = JSON.parse(message.message)
 
-        await nextTick();
+    messages.value.push(message);
 
-        // Scroll ke bawah
-        if (list.value) {
-            list.value.scrollTo({
-                top: list.value.scrollHeight,
-                behavior: "smooth"
-            });
-        }
-    },
+    await nextTick();
 
-    onEvent(event) {
-        console.log('SSE Event:', event);
-    },
+    // Scroll ke bawah
+    if (list.value) {
+      list.value.scrollTo({
+        top: list.value.scrollHeight,
+        behavior: "smooth"
+      });
+    }
+  },
+
+  onEvent(event) {
+    console.log('SSE Event:', event);
+  },
 });
 async function load() {
   try {
     const r = unwrap(await api.conversation(route.params.id));
     conversation.value = r.conversation;
-    messages.value = r.messages || [];
-    if(messages.value)
-    {
+    messages.value = r.messages.map(m => ({ ...m, message: JSON.parse(m.message) })) || [];
+    if (messages.value) {
       // Setelah API selesai memuat pesan awal
       latestMessageId.value = messages.value.at(-1).id
       lastEventId.value = latestMessageId.value;
@@ -88,7 +90,7 @@ async function load() {
 }
 
 onUnmounted(() => {
-    stop();
+  stop();
 });
 
 function formatDateTime(_date) {
@@ -146,12 +148,47 @@ async function send() {
       <div v-for="m in messages" :key="m.id" class="flex"
         :class="m.sender === 'customer' || m.sender_id == conversation.customer_id ? 'justify-end' : 'justify-start'">
         <div class="max-w-[82%] rounded-2xl px-3.5 py-2.5 text-sm shadow-sm" :class="m.sender === 'customer' || m.sender_id == conversation.customer_id
-            ? 'rounded-br-md bg-brand-700 text-white'
-            : 'rounded-bl-md bg-white text-slate-700'
+          ? 'rounded-br-md bg-brand-700 text-white'
+          : 'rounded-bl-md bg-white text-slate-700'
           ">
-          <img :src="m.image_url || m.image" alt="" v-if="m.image_url || m.image">
-          <p>{{ m.text || m.message }}</p>
-          <div class="mt-1 text-right text-[9px] opacity-60">{{ formatDateTime(m.created_at) }}</div>
+
+          <div v-if="m.message_type == 'TASK'">
+
+            <div class="p-2 rounded-xl"
+              :class="m.sender === 'customer' || m.sender_id == conversation?.customer_id ? 'bg-blue-700' : 'bg-slate-200'">
+              <p class="font-bold">{{ m.message.title }}</p>
+              <div class="flex font-bold justify-between gap-1 flex-1">
+                <p class="text-[10px]">{{ formatDateTime(m.message.scheduled_at) }}</p>
+                <p>-</p>
+                <p class="text-[10px]">{{ formatDateTime(m.message.expected_completion_at) }}</p>
+              </div>
+              <p class="text-[12px] line-clamp-2">{{ m.message.description }}</p>
+              <div class="flex font-bold justify-between gap-1 flex-1 items-center mt-2">
+                <span class="font-bold px-3 py-1 rounded-xl text-xs"
+                  :class="m.sender === 'customer' || m.sender_id == conversation?.customer_id ? 'bg-blue-500 text-white' : 'bg-white text-slate-700'">{{
+                    money(m.message.agreed_price) }}</span>
+                <button @click="() => router.push('/tasks/' + m.message.task_id)"
+                  class="font-bold px-3 py-1 rounded-xl text-xs"
+                  :class="m.sender === 'customer' || m.sender_id == conversation?.customer_id ? 'bg-white text-slate-700' : 'bg-blue-500 text-white'">Lihat
+                  Detail</button>
+              </div>
+
+            </div>
+            <p class="mt-1 text-right text-[9px]" :class="'text-slate-400'">
+              {{ formatDateTime(m.created_at) }}
+            </p>
+
+          </div>
+          <div v-else>
+            <img class="max-h-60 rounded-xl object-cover" :src="m.image_url || m.image" alt=""
+              v-if="m.image_url || m.image">
+            <p>{{ m.message.text }}</p>
+            <p class="mt-1 text-right text-[9px]"
+              :class="m.sender === 'customer' || m.sender_id == conversation?.customer_id ? 'text-blue-100' : 'text-slate-400'">
+              {{ formatDateTime(m.created_at) }}
+            </p>
+          </div>
+
         </div>
       </div>
     </div>
