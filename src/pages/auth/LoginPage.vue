@@ -14,7 +14,7 @@ async function submit() {
   error.value = "";
   try {
     const token = window.NativeApp?.getFcmToken?.() || ''
-    await auth.login({ phone: phone.value, password: password.value });
+    await auth.login({ phone: phone.value, password: password.value, app: 'customer' });
 
     await api.updateFcmToken({token, app_type: 'customer'})
     router.replace("/");
