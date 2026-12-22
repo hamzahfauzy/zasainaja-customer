@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "773178277576",
+    "project_id": "zasainaja",
+    "storage_bucket": "zasainaja.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:773178277576:android:857b8a91f71b9ca9ea6ffd",
+        "android_client_info": {
+          "package_name": "id.zasainaja.customer"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCB5fkIZUtWIOSxUOMQlStP0teT_UjiKiU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
