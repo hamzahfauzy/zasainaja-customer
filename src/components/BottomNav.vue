@@ -7,15 +7,17 @@ import {
   UserRound,
 } from "lucide-vue-next";
 import { useRoute, useRouter } from "vue-router";
+import { badge } from "../stores/badge";
 const route = useRoute(),
   router = useRouter();
 const items = [
   { to: "/", label: "Beranda", icon: House },
   //   { to: "/search/1", label: "Cari Jasa", icon: Search },
-  { to: "/chats", label: "Chat", icon: MessageCircle, notify: false, notifyCount: 9 },
+  { to: "/chats", label: "Chat", icon: MessageCircle, notify: true, notifyCount: 9 },
   { to: "/tasks", label: "Pekerjaan", icon: ClipboardList },
   { to: "/profile", label: "Profil", icon: UserRound },
 ];
+
 </script>
 <template>
   <nav
@@ -28,12 +30,8 @@ const items = [
           : 'text-slate-400'
           ">
         <component :is="it.icon" :size="20" :stroke-width="2.2" />
-        <span v-if="it.notify"
-          class="absolute right-3 top-0 flex h-2 w-2 p-2 items-center justify-center rounded-full bg-red-500 text-white">{{
-            it.notifyCount }}</span>
-        <span>{{
-          it.label
-        }}</span>
+        <span v-if="it.notify && badge.state.chats" class="absolute right-3 top-0 flex h-2 w-2 p-2 items-center justify-center rounded-full bg-red-500 text-white">{{badge.state.chats}}</span>
+        <span>{{it.label}}</span>
       </button>
     </div>
   </nav>

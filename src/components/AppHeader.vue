@@ -2,6 +2,7 @@
 import { Bell, ArrowLeft } from "lucide-vue-next";
 import { useRouter } from "vue-router";
 import Brand from "./Brand.vue";
+import { badge } from "../stores/badge.js";
 const router = useRouter();
 defineProps({ title: String, back: Boolean });
 </script>
@@ -24,6 +25,7 @@ defineProps({ title: String, back: Boolean });
         @click="router.push('/notifications')"
         class="relative rounded-xl bg-brand-50 p-2.5 text-brand-700"
       >
+        <span v-if="badge.state.notifications" class="absolute text-[10px] right-0 top-0 flex h-2 w-2 p-2 items-center justify-center rounded-full bg-red-500 text-white">{{badge.state.notifications}}</span>
         <Bell :size="19" />
       </button>
     </div>
